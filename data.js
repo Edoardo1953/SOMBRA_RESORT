@@ -88,7 +88,7 @@ window.SOMBRA_RESORT_DATA = {
       "bic": "REVO LT21",
       "currency": "EUR",
       "balance_2025": 0.0,
-      "balance_current": 7622.95,
+      "balance_current": 2942.95,
       "status": "Actif Principal",
       "badge_color": "#10b981"
     },
@@ -2960,6 +2960,18 @@ window.SOMBRA_RESORT_DATA = {
       "date": "2026-11-04",
       "amount": -401.25,
       "balance": 7622.95,
+      "bank": "revolut"
+    },
+    {
+      "id": "REV-029",
+      "nr": 29,
+      "desc": "Spese Amministrative",
+      "ordinante": "Sombra e Agua Fresca Resort Sàrl",
+      "socio": "",
+      "beneficiario": "CUSTOM S.A.",
+      "date": "2026-11-17",
+      "amount": -4680.0,
+      "balance": 2942.95,
       "bank": "revolut"
     }
   ],
@@ -6460,7 +6472,7 @@ window.SOMBRA_RESORT_DATA = {
       "libelle": "Avoirs en banques - Revolut Business EUR",
       "val_2024": 0.0,
       "val_2025": 0.0,
-      "val_2026": 7622.95,
+      "val_2026": 2942.95,
       "category": "Actif circulant / Trésorerie",
       "note": "Compte Revolut Business LT34 3250 0953 8055 9528"
     }
