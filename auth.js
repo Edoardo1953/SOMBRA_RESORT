@@ -3,6 +3,19 @@
  * Système d'Authentification, Contrôle d'Accès, Rôles & Gestion de Visibilité
  */
 
+function shouldPinSidebar() {
+    try {
+        const w = window.innerWidth || document.documentElement.clientWidth || 1280;
+        const h = window.innerHeight || document.documentElement.clientHeight || 800;
+        const isDesktop = w >= 1100;
+        const isLandscapeTablet = (w >= 768 && w > h && h >= 500);
+        return isDesktop || isLandscapeTablet;
+    } catch (e) {
+        return true;
+    }
+}
+window.shouldPinSidebar = shouldPinSidebar;
+
 (function initEarlyThemeAndSidebar() {
     try {
         const theme = localStorage.getItem('sr_theme');
@@ -15,11 +28,7 @@
             if (document.body) document.body.classList.remove('theme-light');
         }
 
-        const path = (window.location.pathname || '').toLowerCase();
-        const page = (path.split('/').pop() || 'index.html').toLowerCase();
-        const isHome = page === '' || page === 'index.html' || page === 'index' || page.indexOf('index.html') !== -1;
-
-        if (isHome) {
+        if (shouldPinSidebar()) {
             document.documentElement.classList.add('sidebar-pinned');
             document.documentElement.classList.remove('sidebar-collapsed');
             document.documentElement.classList.remove('sidebar-open');
@@ -424,7 +433,7 @@ window.addEventListener('sr_theme_changed', (e) => {
     }
 });
 
-// Fonctions de Navigation Latérale (Sidebar Pinned sur Homepage, Drawer sur les autres)
+// Fonctions de Navigation Latérale (Sidebar Pinned sur PC & Tablette paysage, Drawer sur Tablette portrait & Mobile)
 function isCurrentPageHomepage() {
     try {
         const path = (window.location.pathname || '').toLowerCase();
@@ -436,19 +445,19 @@ function isCurrentPageHomepage() {
 }
 
 function openSidebar() {
-    if (isCurrentPageHomepage()) return;
+    if (shouldPinSidebar()) return;
     document.body.classList.add('sidebar-open');
     document.documentElement.classList.add('sidebar-open');
 }
 
 function closeSidebar() {
-    if (isCurrentPageHomepage()) return;
+    if (shouldPinSidebar()) return;
     document.body.classList.remove('sidebar-open');
     document.documentElement.classList.remove('sidebar-open');
 }
 
 function toggleSidebar() {
-    if (isCurrentPageHomepage()) return;
+    if (shouldPinSidebar()) return;
     if (document.body.classList.contains('sidebar-open') || document.documentElement.classList.contains('sidebar-open')) {
         closeSidebar();
     } else {
@@ -456,33 +465,42 @@ function toggleSidebar() {
     }
 }
 
-window.isCurrentPageHomepage = isCurrentPageHomepage;
-window.openSidebar = openSidebar;
-window.closeSidebar = closeSidebar;
-window.toggleSidebar = toggleSidebar;
-
-function initResponsiveSidebarToggle() {
+function applyResponsiveSidebarMode() {
     const sidebar = document.querySelector('.sidebar');
     if (!sidebar) return;
 
-    const isHome = isCurrentPageHomepage();
+    const pinned = shouldPinSidebar();
+    const headerControls = sidebar.querySelector('.sidebar-header-controls');
+    const toggleBtn = document.getElementById('sidebar-toggle-btn');
 
-    // 1. Initial State:
-    // Homepage: menu fixe à gauche (sidebar-pinned)
-    // Autres pages: menu replié en tiroir accessible via le bouton 3 righe (sidebar-collapsed)
-    if (isHome) {
+    if (pinned) {
         document.body.classList.add('sidebar-pinned');
         document.body.classList.remove('sidebar-collapsed', 'sidebar-open');
         document.documentElement.classList.add('sidebar-pinned');
         document.documentElement.classList.remove('sidebar-collapsed', 'sidebar-open');
+        if (headerControls) headerControls.style.display = 'none';
+        if (toggleBtn) toggleBtn.style.display = 'none';
     } else {
         document.body.classList.add('sidebar-collapsed');
         document.body.classList.remove('sidebar-pinned', 'sidebar-open');
         document.documentElement.classList.add('sidebar-collapsed');
         document.documentElement.classList.remove('sidebar-pinned', 'sidebar-open');
+        if (headerControls) headerControls.style.display = 'flex';
+        if (toggleBtn) toggleBtn.style.display = 'inline-flex';
     }
+}
 
-    // 2. Backdrop Overlay
+window.isCurrentPageHomepage = isCurrentPageHomepage;
+window.openSidebar = openSidebar;
+window.closeSidebar = closeSidebar;
+window.toggleSidebar = toggleSidebar;
+window.applyResponsiveSidebarMode = applyResponsiveSidebarMode;
+
+function initResponsiveSidebarToggle() {
+    const sidebar = document.querySelector('.sidebar');
+    if (!sidebar) return;
+
+    // 1. Backdrop Overlay
     let backdrop = document.getElementById('sidebar-backdrop');
     if (!backdrop) {
         backdrop = document.createElement('div');
@@ -492,49 +510,48 @@ function initResponsiveSidebarToggle() {
         document.body.appendChild(backdrop);
     }
 
-    // 3. Header Controls dans la Sidebar (Bouton fermeture X pour le tiroir sur les autres pages)
+    // 2. Header Controls dans la Sidebar (Bouton fermeture X pour le tiroir sur Tablette portrait & Mobile)
     let headerControls = sidebar.querySelector('.sidebar-header-controls');
-    if (!isHome) {
-        if (!headerControls) {
-            headerControls = document.createElement('div');
-            headerControls.className = 'sidebar-header-controls';
-            headerControls.innerHTML = `
-                <div class="sidebar-mode-indicator">
-                    <i class="fa-solid fa-compass text-emerald"></i>
-                    <span>Menu Navigation</span>
-                </div>
-                <div class="sidebar-header-actions">
-                    <button type="button" class="btn-sidebar-close" id="btn-sidebar-close" title="Fermer le menu (Échap)">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-            `;
-            sidebar.insertBefore(headerControls, sidebar.firstChild);
+    if (!headerControls) {
+        headerControls = document.createElement('div');
+        headerControls.className = 'sidebar-header-controls';
+        headerControls.innerHTML = `
+            <div class="sidebar-mode-indicator">
+                <i class="fa-solid fa-compass text-emerald"></i>
+                <span>Menu Navigation</span>
+            </div>
+            <div class="sidebar-header-actions">
+                <button type="button" class="btn-sidebar-close" id="btn-sidebar-close" title="Fermer le menu (Échap)">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        `;
+        sidebar.insertBefore(headerControls, sidebar.firstChild);
 
-            const btnClose = headerControls.querySelector('#btn-sidebar-close');
-            if (btnClose) btnClose.onclick = () => closeSidebar();
-        } else {
-            headerControls.style.display = 'flex';
-        }
-    } else if (headerControls) {
-        headerControls.style.display = 'none';
+        const btnClose = headerControls.querySelector('#btn-sidebar-close');
+        if (btnClose) btnClose.onclick = () => closeSidebar();
     }
 
-    // 4. Hamburger button (#sidebar-toggle-btn) dans la topbar
+    // 3. Hamburger button (#sidebar-toggle-btn) dans la topbar
     const toggleBtn = document.getElementById('sidebar-toggle-btn');
     if (toggleBtn) {
-        if (isHome) {
-            toggleBtn.style.display = 'none';
-        } else {
-            toggleBtn.style.display = 'inline-flex';
-            toggleBtn.onclick = (e) => {
-                e.stopPropagation();
-                toggleSidebar();
-            };
-        }
+        toggleBtn.onclick = (e) => {
+            e.stopPropagation();
+            toggleSidebar();
+        };
     }
 
-    // 5. Fermeture du tiroir au clic sur un lien du menu
+    // 4. Appliquer le mode initial selon la taille/orientation de l'écran
+    applyResponsiveSidebarMode();
+
+    // 5. Écouteurs resize / rotation écran (une seule fois)
+    if (!window._srSidebarResizeHandlerAttached) {
+        window._srSidebarResizeHandlerAttached = true;
+        window.addEventListener('resize', applyResponsiveSidebarMode);
+        window.addEventListener('orientationchange', () => setTimeout(applyResponsiveSidebarMode, 120));
+    }
+
+    // 6. Fermeture du tiroir au clic sur un lien du menu
     const navLinks = sidebar.querySelectorAll('.nav-menu a.nav-item');
     navLinks.forEach(link => {
         link.addEventListener('click', () => {
@@ -544,7 +561,7 @@ function initResponsiveSidebarToggle() {
         });
     });
 
-    // 6. Raccourcis clavier (Esc pour fermer, M pour ouvrir sur autres pages)
+    // 7. Raccourcis clavier (Esc pour fermer, M pour ouvrir en mode tiroir)
     if (!window._srSidebarKeyHandlerAttached) {
         window._srSidebarKeyHandlerAttached = true;
         document.addEventListener('keydown', (e) => {
@@ -556,7 +573,7 @@ function initResponsiveSidebarToggle() {
                 if (document.body.classList.contains('sidebar-open') || document.documentElement.classList.contains('sidebar-open')) {
                     closeSidebar();
                 }
-            } else if ((e.key === 'm' || e.key === 'M') && !isCurrentPageHomepage()) {
+            } else if ((e.key === 'm' || e.key === 'M') && !shouldPinSidebar()) {
                 if (!e.ctrlKey && !e.altKey && !e.metaKey) {
                     toggleSidebar();
                 }
