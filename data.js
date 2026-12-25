@@ -88,7 +88,7 @@ window.SOMBRA_RESORT_DATA = {
       "bic": "REVO LT21",
       "currency": "EUR",
       "balance_2025": 0.0,
-      "balance_current": 2942.95,
+      "balance_current": 2924.95,
       "status": "Actif Principal",
       "badge_color": "#10b981"
     },
@@ -2972,6 +2972,30 @@ window.SOMBRA_RESORT_DATA = {
       "date": "2026-11-17",
       "amount": -4680.0,
       "balance": 2942.95,
+      "bank": "revolut"
+    },
+    {
+      "id": "REV-030",
+      "nr": 30,
+      "desc": "Spese bancarie (Frais d'abbonement)",
+      "ordinante": "Revolut",
+      "socio": "",
+      "beneficiario": "Revolut",
+      "date": "2026-12-02",
+      "amount": -10.0,
+      "balance": 2932.95,
+      "bank": "revolut"
+    },
+    {
+      "id": "REV-031",
+      "nr": 31,
+      "desc": "Spese bancarie (Frais Appl. Depenses)",
+      "ordinante": "Revolut",
+      "socio": "",
+      "beneficiario": "Revolut",
+      "date": "2026-12-02",
+      "amount": -8.0,
+      "balance": 2924.95,
       "bank": "revolut"
     }
   ],
@@ -6472,7 +6496,7 @@ window.SOMBRA_RESORT_DATA = {
       "libelle": "Avoirs en banques - Revolut Business EUR",
       "val_2024": 0.0,
       "val_2025": 0.0,
-      "val_2026": 2942.95,
+      "val_2026": 2924.95,
       "category": "Actif circulant / Trésorerie",
       "note": "Compte Revolut Business LT34 3250 0953 8055 9528"
     }
