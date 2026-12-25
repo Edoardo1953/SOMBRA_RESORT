@@ -1,11 +1,31 @@
-import os, json
+import os, re, json
 import openpyxl
 from datetime import datetime
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+os.chdir(BASE_DIR)
 
 def clean_val(v):
     if isinstance(v, datetime):
         return v.strftime('%Y-%m-%d')
     return v
+
+def to_float(v):
+    if v is None:
+        return 0.0
+    if isinstance(v, (int, float)):
+        return float(v)
+    s = str(v).strip()
+    if not s or s == '.':
+        return 0.0
+    try:
+        return float(s.replace(',', '.'))
+    except ValueError:
+        return 0.0
+
+now_dt = datetime.now()
+updated_at_str = now_dt.strftime('%d/%m/%Y %H:%M:%S')
+cache_ver = now_dt.strftime('%Y%m%d_%H%M%S')
 
 # --- 1. LUXEMBOURG BANK TRANSACTIONS ---
 wb_conta = openpyxl.load_workbook('uploads/CONTA Sombra Resort Sàrl.xlsx', data_only=True)
@@ -13,7 +33,7 @@ wb_conta = openpyxl.load_workbook('uploads/CONTA Sombra Resort Sàrl.xlsx', data
 # Olky Pay
 ws_o = wb_conta['OLKYPAY']
 olkypay_txs = []
-for r in range(6, 171):
+for r in range(6, ws_o.max_row + 1):
     nr = ws_o.cell(r, 2).value
     desc = ws_o.cell(r, 3).value
     ordinante = ws_o.cell(r, 4).value
@@ -23,9 +43,11 @@ for r in range(6, 171):
     d_val = ws_o.cell(r, 8).value
     tot = ws_o.cell(r, 9).value
     solde = ws_o.cell(r, 10).value
+    if nr is None and (desc is None or not str(desc).strip()) and isinstance(tot, (int, float)):
+        break
     if desc and str(desc).strip():
-        amt = float(tot) if tot is not None else 0.0
-        bal = float(solde) if solde is not None else 0.0
+        amt = to_float(tot)
+        bal = to_float(solde)
         date_str = clean_val(d_compt) or clean_val(d_val) or '2021-10-11'
         olkypay_txs.append({
             'id': f'OLK-{len(olkypay_txs)+1:03d}',
@@ -43,7 +65,7 @@ for r in range(6, 171):
 # Revolut
 ws_r = wb_conta['Conto REVOLUT']
 revolut_txs = []
-for r in range(6, 69):
+for r in range(6, ws_r.max_row + 1):
     nr = ws_r.cell(r, 2).value
     desc = ws_r.cell(r, 3).value
     ordinante = ws_r.cell(r, 4).value
@@ -53,9 +75,11 @@ for r in range(6, 69):
     d_val = ws_r.cell(r, 8).value
     tot = ws_r.cell(r, 9).value
     solde = ws_r.cell(r, 10).value
+    if nr is None and (desc is None or not str(desc).strip()) and isinstance(tot, (int, float)):
+        break
     if desc and str(desc).strip():
-        amt = float(tot) if tot is not None else 0.0
-        bal = float(solde) if solde is not None else 0.0
+        amt = to_float(tot)
+        bal = to_float(solde)
         date_str = clean_val(d_compt) or clean_val(d_val) or '2026-03-04'
         revolut_txs.append({
             'id': f'REV-{len(revolut_txs)+1:03d}',
@@ -70,14 +94,14 @@ for r in range(6, 69):
             'bank': 'revolut'
         })
 
-revolut_current_balance = revolut_txs[-1]['balance'] if revolut_txs else 0.00
-olky_current_balance = olkypay_txs[-1]['balance'] if olkypay_txs else 0.00
+revolut_current_balance = round(revolut_txs[-1]['balance'], 2) if revolut_txs else 0.00
+olky_current_balance = round(olkypay_txs[-1]['balance'], 2) if olkypay_txs else 0.00
 
 # --- 2. BANCO DO BRASIL TRANSACTIONS ---
 wb_bb = openpyxl.load_workbook('uploads/Partecipazione/Sombra Resort conta Banco Brasil.xlsx', data_only=True)
 ws_bb_cc = wb_bb['Conta corrente']
 bb_cc_txs = []
-for r in range(6, ws_bb_cc.max_row+1):
+for r in range(6, ws_bb_cc.max_row + 1):
     nr = ws_bb_cc.cell(r, 1).value
     dt = ws_bb_cc.cell(r, 2).value
     yr = ws_bb_cc.cell(r, 3).value
@@ -88,9 +112,13 @@ for r in range(6, ws_bb_cc.max_row+1):
     sogg = ws_bb_cc.cell(r, 8).value
     tot = ws_bb_cc.cell(r, 9).value
     solde = ws_bb_cc.cell(r, 10).value
-    if (desc and str(desc).strip()) or tot is not None:
-        amt = float(tot) if tot is not None else 0.0
-        bal = float(solde) if solde is not None else 0.0
+    if nr is None and (desc is None or not str(desc).strip()):
+        if isinstance(solde, (int, float)):
+            break
+        continue
+    if (desc and str(desc).strip()) or isinstance(tot, (int, float)):
+        amt = to_float(tot)
+        bal = to_float(solde)
         date_str = clean_val(dt) or f'{yr}-01-01'
         bb_cc_txs.append({
             'id': f'BB-{len(bb_cc_txs)+1:03d}',
@@ -105,6 +133,28 @@ for r in range(6, ws_bb_cc.max_row+1):
             'bank': 'bb_brasil',
             'currency': 'BRL'
         })
+
+bb_inv_txs = []
+if 'Conto Investimento' in wb_bb.sheetnames:
+    ws_bb_inv = wb_bb['Conto Investimento']
+    for r in range(6, ws_bb_inv.max_row + 1):
+        nr = ws_bb_inv.cell(r, 1).value
+        desc = ws_bb_inv.cell(r, 4).value
+        tot = ws_bb_inv.cell(r, 9).value
+        solde = ws_bb_inv.cell(r, 10).value
+        if nr is None and (desc is None or not str(desc).strip()):
+            if isinstance(solde, (int, float)):
+                break
+            continue
+        if (desc and str(desc).strip()) or isinstance(tot, (int, float)):
+            bb_inv_txs.append({
+                'nr': nr or (len(bb_inv_txs)+1),
+                'balance': round(to_float(solde), 2)
+            })
+
+bb_cc_balance = round(bb_cc_txs[-1]['balance'], 2) if bb_cc_txs else 0.00
+bb_inv_balance = round(bb_inv_txs[-1]['balance'], 2) if bb_inv_txs else 1753411.27
+bb_total_balance = round(bb_cc_balance + bb_inv_balance, 2)
 
 # --- 3. PARTNERS & VILLAS ---
 # Official 15,000 shares breakdown
@@ -583,7 +633,7 @@ data_obj = {
         "currency": "EUR (€)",
         "registered_office": "17, rue Beaumont, L-1219 Luxembourg",
         "gerance": "TUBIA Edoardo & VIGNOLLE Giorgio (Gérants)",
-        "updated_at": "04/11/2026 16:30:00"
+        "updated_at": updated_at_str
     },
     "subsidiary": {
         "name": "SOMBRA RESORT BRASIL SOCIEDADE UNIPESSOAL LTDA",
@@ -658,7 +708,7 @@ data_obj = {
             "currency": "BRL",
             "balance_2024": 976766.78,
             "balance_2025": 1600579.12,
-            "balance_current": 1774989.28,
+            "balance_current": bb_total_balance,
             "status": "Actif Filiale",
             "badge_color": "#f59e0b"
         }
@@ -839,8 +889,8 @@ data_obj = {
         "ativo_circulante_2026_ytd": 5509960.28,
         "ativo_circulante_2025": 5335550.12,
         "ativo_circulante_2024": 5278448.74,
-        "bb_disponibilidades_2026_ytd": 1774989.28,
-        "bb_investimentos_2026_ytd": 1753411.27,
+        "bb_disponibilidades_2026_ytd": bb_total_balance,
+        "bb_investimentos_2026_ytd": bb_inv_balance,
         "bb_investimentos_2025": 1591722.73,
         "bb_investimentos_2024": 976766.78,
         "outros_creditos_2026_ytd": 134445.55,
@@ -865,4 +915,23 @@ content = "/**\n * SOMBRA_RESORT - Base de Données Centralisée\n * Société :
 with open('data.js', 'w', encoding='utf-8') as f:
     f.write(content)
 
-print(f"data.js written successfully! Olky txs: {len(olkypay_txs)}, Revolut txs: {len(revolut_txs)}, BB txs: {len(bb_cc_txs)}")
+html_files_updated = 0
+for fname in sorted(os.listdir(BASE_DIR)):
+    if not fname.endswith('.html'):
+        continue
+    fpath = os.path.join(BASE_DIR, fname)
+    with open(fpath, 'r', encoding='utf-8') as hf:
+        html_txt = hf.read()
+    new_txt, count = re.subn(r'src="data\.js(?:\?v=[^"]*)?"', f'src="data.js?v={cache_ver}"', html_txt)
+    if count > 0 and new_txt != html_txt:
+        with open(fpath, 'w', encoding='utf-8') as hf:
+            hf.write(new_txt)
+        html_files_updated += 1
+
+print("data.js written successfully!")
+print(f"  Olky Pay:        {len(olkypay_txs)} movimenti | Saldo: {olky_current_balance:.2f} EUR")
+print(f"  Revolut:         {len(revolut_txs)} movimenti | Saldo: {revolut_current_balance:.2f} EUR")
+print(f"  BB C/C:          {len(bb_cc_txs)} movimenti | Saldo: {bb_cc_balance:.2f} BRL")
+print(f"  BB Investimento: {len(bb_inv_txs)} movimenti | Saldo: {bb_inv_balance:.2f} BRL")
+print(f"  BB Totale:       {bb_total_balance:.2f} BRL")
+print(f"  Aggiornato il:   {updated_at_str} | HTML cache-bust ({cache_ver}): {html_files_updated} file")

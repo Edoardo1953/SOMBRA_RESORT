@@ -7,6 +7,7 @@ $desktopPaths = @(
 ) | Select-Object -Unique
 
 $targetBat = 'C:\Users\Edoardo\.gemini\antigravity\scratch\SOMBRA_RESORT\Avvia SOMBRA_RESORT.bat'
+$updateBat = 'C:\Users\Edoardo\.gemini\antigravity\scratch\SOMBRA_RESORT\1 - AGGIORNA DATI DA EXCEL.bat'
 $workingDir = 'C:\Users\Edoardo\.gemini\antigravity\scratch\SOMBRA_RESORT'
 $iconPath = 'C:\Users\Edoardo\.gemini\antigravity\scratch\SOMBRA_RESORT\brand_assets\favicon.ico'
 $webUrl = 'https://edoardo1953.github.io/SOMBRA_RESORT/'
@@ -40,5 +41,19 @@ foreach ($dp in $desktopPaths) {
         [System.IO.File]::WriteAllText($urlPath, $urlContent, [System.Text.Encoding]::ASCII)
         $created += $urlPath
         Write-Output "Scorciatoia WEB creata in: $urlPath"
+
+        # 3. Scorciatoia Aggiornamento dati mensili da Excel
+        $updateLnkPath = Join-Path $dp 'Aggiorna Dati SOMBRA RESORT.lnk'
+        $updateShortcut = $WshShell.CreateShortcut($updateLnkPath)
+        $updateShortcut.TargetPath = $updateBat
+        $updateShortcut.WorkingDirectory = $workingDir
+        if (Test-Path $iconPath) {
+            $updateShortcut.IconLocation = "$iconPath,0"
+        }
+        $updateShortcut.Description = 'Aggiorna i dati di SOMBRA RESORT dai file Excel mensili'
+        $updateShortcut.WindowStyle = 1
+        $updateShortcut.Save()
+        $created += $updateLnkPath
+        Write-Output "Scorciatoia Aggiornamento creata in: $updateLnkPath"
     }
 }

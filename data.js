@@ -24,7 +24,7 @@ window.SOMBRA_RESORT_DATA = {
     "currency": "EUR (€)",
     "registered_office": "17, rue Beaumont, L-1219 Luxembourg",
     "gerance": "TUBIA Edoardo & VIGNOLLE Giorgio (Gérants)",
-    "updated_at": "04/11/2026 16:30:00"
+    "updated_at": "25/12/2026 16:47:57"
   },
   "subsidiary": {
     "name": "SOMBRA RESORT BRASIL SOCIEDADE UNIPESSOAL LTDA",
