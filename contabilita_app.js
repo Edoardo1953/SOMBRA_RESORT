@@ -663,10 +663,17 @@ function renderGrandLivre() {
     if (!tbody) return;
 
     const data = window.SOMBRA_RESORT_DATA;
-    const txs = [...(data.transactions_olky || []), ...(data.transactions_revolut || [])];
+    const rawTxs = [...(data.transactions_olky || []), ...(data.transactions_revolut || [])];
     
-    // Tri décroissant par date
-    txs.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    // Tri décroissant par date, puis ordre inverse du grand-livre à date égale
+    const txs = rawTxs
+        .map((tx, seq) => ({ tx, seq }))
+        .sort((a, b) => {
+            const dateCmp = (b.tx.date || '').localeCompare(a.tx.date || '');
+            if (dateCmp !== 0) return dateCmp;
+            return b.seq - a.seq;
+        })
+        .map(item => item.tx);
 
     let html = '';
     txs.slice(0, 100).forEach(tx => {

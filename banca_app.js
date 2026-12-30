@@ -41,9 +41,16 @@ function getAllTransactions() {
         }
     } catch(e) {}
 
-    // Sort descending by date
-    txs.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    return txs;
+    // Sort descending by date; for same-date operations, reverse original ledger order
+    // so the latest operation (and final cumulative balance) appears first.
+    return txs
+        .map((tx, seq) => ({ tx, seq }))
+        .sort((a, b) => {
+            const dateCmp = (b.tx.date || '').localeCompare(a.tx.date || '');
+            if (dateCmp !== 0) return dateCmp;
+            return b.seq - a.seq;
+        })
+        .map(item => item.tx);
 }
 
 function renderBankView() {
