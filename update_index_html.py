@@ -309,9 +309,9 @@ with open('index.html', 'w', encoding='utf-8') as f:
                         <div><strong style="color: var(--text-muted);">RCS Luxembourg :</strong> <span class="badge badge-blue">B 263.295</span></div>
                         <div><strong style="color: var(--text-muted);">Matricule National :</strong> <span>2021 2400 671</span></div>
                         <div><strong style="color: var(--text-muted);">Date de Constitution :</strong> <span>20/12/2021 (Immat. 14/01/2022)</span></div>
-                        <div><strong style="color: var(--text-muted);">Code NACE :</strong> <span>64.202 - Soparfi</span></div>
+                        <div><strong style="color: var(--text-muted);">Code NACE :</strong> <span>64.211 - Holding / Soparfi</span></div>
                         <div style="grid-column: span 2;"><strong style="color: var(--text-muted);">Siège Social :</strong> <span>17, rue Beaumont, L-1219 Luxembourg</span></div>
-                        <div style="grid-column: span 2;"><strong style="color: var(--text-muted);">Conseil de Gérance :</strong> <span style="color: #34d399; font-weight: 600;">TUBIA Edoardo</span> & <span style="color: #38bdf8; font-weight: 600;">VIGNOLLE Giorgio</span> (Gérants)</div>
+                        <div style="grid-column: span 2;"><strong style="color: var(--text-muted);">Gérance :</strong> <span style="color: #34d399; font-weight: 600;">TUBIA Edoardo</span> (Gérant Unique)</div>
                     </div>
 
                     <div style="margin-top: 1.25rem; display: flex; gap: 10px; flex-wrap: wrap;">
@@ -381,7 +381,7 @@ with open('index.html', 'w', encoding='utf-8') as f:
                     <ul style="margin-top: 6px; padding-left: 1.25rem; line-height: 1.6;">
                         <li>La société luxembourgeoise Sombra e Agua Fresca Resort Sàrl détient 100% des quotas de la société brésilienne.</li>
                         <li>Les 15.000 parts du capital luxembourgeois confèrent un droit d'usage et une attribution exclusive sur les 9 villas du resort.</li>
-                        <li>Gérance conjointe assurée par Edoardo Tubia et Giorgio Vignolle.</li>
+                        <li>Gérance unique assurée par Edoardo Tubia (signature individuelle, suite à la démission de Giorgio Vignolle le 01/12/2026).</li>
                     </ul>
                 </div>
             </div>

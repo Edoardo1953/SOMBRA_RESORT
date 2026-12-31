@@ -12,10 +12,10 @@ Application web pour la société holding de participations luxembourgeoise **SO
 - **Capital Social :** 15.000,00 € (entièrement souscrit et libéré, 15.000 parts de 1,00 €)
 - **RCS Luxembourg :** B 263.295
 - **Matricule Fiscal :** 2021 2400 671
-- **Code NACE :** 64.202 (Sociétés de participation financière)
+- **Code NACE :** 64.211 (Activités des sociétés holding / Soparfi)
 - **Date de Constitution :** 20/12/2021 (Immatriculation : 14/01/2022)
 - **Siège Social :** 17, rue Beaumont, L-1219 Luxembourg
-- **Gérance :** TUBIA Edoardo & VIGNOLLE Giorgio (Gérants)
+- **Gérance :** TUBIA Edoardo (Gérant Unique — suite démission de Giorgio Vignolle le 01/12/2026)
 - **Comptes Bancaires :**
   - **Olky Pay** (Luxembourg) : `LU66 6060 0020 0000 3953` (Historique clôturé le 21/05/2026)
   - **Revolut Business** (EUR) : `LT34 3250 0953 8055 9528` (Actif opérationnel)

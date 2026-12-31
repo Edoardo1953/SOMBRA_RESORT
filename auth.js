@@ -48,7 +48,7 @@ const DEFAULT_AUTH_USERS = [
         aliases: ['admin', 'edoardo', 'tubia'],
         password: 'edo2bia',
         role: 'admin',
-        roleLabel: 'Gérant / Super Admin',
+        roleLabel: 'Gérant Unique / Super Admin',
         permission: 'read_write',
         status: 'active',
         pin: 'LuxTrust Mobile',
@@ -123,7 +123,7 @@ function getRegisteredUsers() {
                 const adminIdx = parsed.findIndex(u => u.id === 'usr_admin' || (u.username && u.username.toLowerCase().includes('tubia')));
                 if (adminIdx >= 0) {
                     parsed[adminIdx].role = 'admin';
-                    parsed[adminIdx].roleLabel = 'Gérant / Super Admin';
+                    parsed[adminIdx].roleLabel = 'Gérant Unique / Super Admin';
                     parsed[adminIdx].permission = 'read_write';
                     parsed[adminIdx].status = 'active';
                 }
@@ -152,7 +152,7 @@ function getLoggedUser() {
             let user = JSON.parse(session);
             if (user && (user.id === 'usr_admin' || (user.username && user.username.toLowerCase().includes('tubia')))) {
                 user.role = 'admin';
-                user.roleLabel = 'Gérant / Super Admin';
+                user.roleLabel = 'Gérant Unique / Super Admin';
                 user.permission = 'read_write';
                 user.status = 'active';
             }

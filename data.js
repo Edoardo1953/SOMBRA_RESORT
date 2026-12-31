@@ -18,13 +18,13 @@ window.SOMBRA_RESORT_DATA = {
     "rcs": "B 263.295",
     "matricule": "2021 2400 671",
     "tva": "LU 33694080",
-    "nace": "64.202 - Sociétés de participation financière (Soparfi)",
+    "nace": "64.211 - Activités des sociétés holding (Soparfi)",
     "constitution_date": "20/12/2021",
     "registration_date": "14/01/2022",
     "currency": "EUR (€)",
     "registered_office": "17, rue Beaumont, L-1219 Luxembourg",
-    "gerance": "TUBIA Edoardo & VIGNOLLE Giorgio (Gérants)",
-    "updated_at": "30/12/2026 16:47:44"
+    "gerance": "TUBIA Edoardo (Gérant Unique — depuis le 01/12/2026)",
+    "updated_at": "31/12/2026 14:39:16"
   },
   "subsidiary": {
     "name": "SOMBRA RESORT BRASIL SOCIEDADE UNIPESSOAL LTDA",
@@ -449,14 +449,14 @@ window.SOMBRA_RESORT_DATA = {
   "documents": [
     {
       "id": "DOC-01",
-      "title": "RCS - Sombra Resort 01.2026.pdf",
+      "title": "RCS - Sombra Resort 31.12.2026.pdf",
       "category": "Certificati",
-      "description": "Extrait officiel du Registre de Commerce et des Sociétés (RCS B263295) émis le 21/01/2026",
-      "date": "21/01/2026",
-      "reference": "RCSL-B263295-202601",
-      "file_path": "uploads/Documenti/RCS - Sombra Resort 01.2026.pdf",
+      "description": "Extrait officiel du Registre de Commerce et des Sociétés (RCS B263295) émis le 31/12/2026 — Gérant Unique : TUBIA Edoardo (suite démission G. Vignolle le 01/12/2026)",
+      "date": "31/12/2026",
+      "reference": "RCSL-B263295-202612",
+      "file_path": "uploads/Documenti/RCS - Sombra Resort 31.12.2026.pdf",
       "file_type": "pdf",
-      "file_size": "390 KB",
+      "file_size": "380 KB",
       "status": "Officiel Actif",
       "status_color": "emerald"
     },

@@ -235,7 +235,7 @@ const AML_KYC_PARTNERS = [
     {
         id: "KYC-13",
         name: "VIGNOLLE Giorgio",
-        type: "Personne Physique (Gérant)",
+        type: "Personne Physique",
         country: "Luxembourg",
         risk_score: 14,
         risk_level: "Faible",
